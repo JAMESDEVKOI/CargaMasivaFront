@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { toast } from "sonner";
 import { useAuth } from "../hooks/useAuth";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -12,9 +13,8 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Separator } from "../components/ui/separator";
-import { Terminal, Eye, EyeOff, UserPlus, Check, X } from "lucide-react";
+import { Eye, EyeOff, UserPlus, Check, X } from "lucide-react";
 
 const RegisterPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -25,7 +25,6 @@ const RegisterPage: React.FC = () => {
     confirmPassword: "",
     phone: "",
   });
-  const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,36 +63,36 @@ const RegisterPage: React.FC = () => {
       !formData.email ||
       !formData.password
     ) {
-      setError("Por favor, completa todos los campos obligatorios.");
+      toast.error("Por favor, completa todos los campos obligatorios.");
       return false;
     }
 
     // Validar nombre (2-100 caracteres)
     if (formData.name.length < 2 || formData.name.length > 100) {
-      setError("El nombre debe tener entre 2 y 100 caracteres.");
+      toast.error("El nombre debe tener entre 2 y 100 caracteres.");
       return false;
     }
 
     if (formData.lastName.length < 2 || formData.lastName.length > 100) {
-      setError("El apellido debe tener entre 2 y 100 caracteres.");
+      toast.error("El apellido debe tener entre 2 y 100 caracteres.");
       return false;
     }
 
     // Validar email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(formData.email)) {
-      setError("Por favor, ingresa un email válido.");
+      toast.error("Por favor, ingresa un email válido.");
       return false;
     }
 
     if (formData.email.length > 255) {
-      setError("El email no puede tener más de 255 caracteres.");
+      toast.error("El email no puede tener más de 255 caracteres.");
       return false;
     }
 
     // Validar contraseña (mínimo 8 caracteres, mayúscula, minúscula, número y carácter especial)
     if (formData.password.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
+      toast.error("La contraseña debe tener al menos 8 caracteres.");
       return false;
     }
 
@@ -103,33 +102,33 @@ const RegisterPage: React.FC = () => {
     const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(formData.password);
 
     if (!hasUpperCase) {
-      setError("La contraseña debe contener al menos una letra mayúscula.");
+      toast.error("La contraseña debe contener al menos una letra mayúscula.");
       return false;
     }
 
     if (!hasLowerCase) {
-      setError("La contraseña debe contener al menos una letra minúscula.");
+      toast.error("La contraseña debe contener al menos una letra minúscula.");
       return false;
     }
 
     if (!hasNumber) {
-      setError("La contraseña debe contener al menos un número.");
+      toast.error("La contraseña debe contener al menos un número.");
       return false;
     }
 
     if (!hasSpecialChar) {
-      setError("La contraseña debe contener al menos un carácter especial (!@#$%^&*, etc).");
+      toast.error("La contraseña debe contener al menos un carácter especial (!@#$%^&*, etc).");
       return false;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Las contraseñas no coinciden.");
+      toast.error("Las contraseñas no coinciden.");
       return false;
     }
 
     // Validar teléfono (opcional, máximo 20 caracteres)
     if (formData.phone && formData.phone.length > 20) {
-      setError("El teléfono no puede tener más de 20 caracteres.");
+      toast.error("El teléfono no puede tener más de 20 caracteres.");
       return false;
     }
 
@@ -138,7 +137,6 @@ const RegisterPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
 
     if (!validateForm()) {
       return;
@@ -159,10 +157,10 @@ const RegisterPage: React.FC = () => {
           state: { message: "Registro exitoso. Por favor, inicia sesión." },
         });
       } else {
-        setError(result.error || "Error al registrar usuario. Por favor, inténtalo de nuevo.");
+        toast.error(result.error || "Error al registrar usuario. Por favor, inténtalo de nuevo.");
       }
     } catch (err) {
-      setError("Error al conectar con el servidor. Por favor, inténtalo de nuevo.");
+      toast.error("Error al conectar con el servidor. Por favor, inténtalo de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -188,14 +186,6 @@ const RegisterPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {error && (
-              <Alert variant="destructive" className="border-red-500/50">
-                <Terminal className="h-4 w-4" />
-                <AlertTitle className="font-semibold">Error</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-4">
                 {/* Nombre y Apellido en la misma fila */}

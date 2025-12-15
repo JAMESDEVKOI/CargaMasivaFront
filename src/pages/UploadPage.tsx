@@ -1,9 +1,18 @@
-import { format } from "date-fns";
-import { CheckCircle, Terminal, Upload } from "lucide-react";
+import { Upload } from "lucide-react";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import apiClient from "../api/apiClient";
-import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import { Button } from "../components/ui/button";
 import {
   Card,
@@ -13,55 +22,52 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { DatePicker } from "../components/ui/date-picker";
 import { Input } from "../components/ui/input";
 import { Label } from "../components/ui/label";
 import { Progress } from "../components/ui/progress";
 
 const UploadPage: React.FC = () => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [periodoDate, setPeriodoDate] = useState<Date>();
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+  const [periodo, setPeriodo] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const navigate = useNavigate();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && file.name.endsWith(".xlsx")) {
       setSelectedFile(file);
-      setError("");
     } else {
       setSelectedFile(null);
-      setError("Por favor, selecciona un archivo Excel (.xlsx).");
+      toast.error("Por favor, selecciona un archivo Excel (.xlsx)");
     }
   };
 
-  const handleUpload = async () => {
-    console.log("dadsadasasd");
+  const handlePeriodoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setPeriodo(event.target.value);
+  };
 
+  const handleConfirmUpload = () => {
     if (!selectedFile) {
-      setError("Por favor, selecciona un archivo para subir.");
+      toast.error("Por favor, selecciona un archivo para subir");
       return;
     }
-    console.log("11111111");
-    if (!periodoDate) {
-      setError("Por favor, selecciona un periodo válido.");
+    if (!periodo) {
+      toast.error("Por favor, selecciona un periodo válido");
       return;
     }
+    setShowConfirmDialog(true);
+  };
 
+  const handleUpload = async () => {
+    setShowConfirmDialog(false);
     setIsLoading(true);
-    setMessage("");
-    setError("");
     setUploadProgress(0);
 
-    // Formatear la fecha como YYYY-MM
-    const periodoFormatted = format(periodoDate, "yyyy-MM");
-    console.log("2222222222");
     const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("periodo", periodoFormatted);
+    formData.append("file", selectedFile!);
+    formData.append("periodo", periodo);
 
     try {
       const response = await apiClient.post("/cargas", formData, {
@@ -75,101 +81,129 @@ const UploadPage: React.FC = () => {
           setUploadProgress(percentCompleted);
         },
       });
-      setMessage(
+
+      toast.success(
         `Archivo subido exitosamente. ID de carga: ${response.data.idCarga}. Procesamiento en curso.`
       );
+
       setSelectedFile(null);
-      setPeriodoDate(undefined);
+      setPeriodo("");
+
       setTimeout(() => {
         navigate("/history");
-      }, 3000);
+      }, 2000);
     } catch (err: any) {
       console.error("Error al subir el archivo:", err.response || err);
-      setError(
-        err.response?.data?.message ||
+
+      // Manejar errores detallados del backend
+      if (err.response?.data?.errors && Array.isArray(err.response.data.errors)) {
+        const errorMessages = err.response.data.errors
+          .map((error: any) => `${error.property}: ${error.error}`)
+          .join("\n");
+        toast.error(errorMessages, {
+          duration: 5000,
+        });
+      } else {
+        const errorMessage =
+          err.response?.data?.message ||
           err.response?.data?.title ||
-          "Error al subir el archivo."
-      );
+          "Error al subir el archivo";
+        toast.error(errorMessage);
+      }
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center">
-      <Card className="w-full max-w-lg">
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Upload className="mr-2" /> Subir Archivo Excel
-          </CardTitle>
-          <CardDescription>
-            Selecciona un archivo .xlsx y el periodo para iniciar la carga
-            masiva.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={(e) => e.preventDefault()}>
-            <div className="grid w-full items-center gap-4">
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="periodo" className="text-sm text-white">
-                  Periodo
-                </Label>
-                <DatePicker
-                  date={periodoDate}
-                  onDateChange={setPeriodoDate}
-                  placeholder="Selecciona el periodo"
-                  disabled={isLoading}
-                  className="text-white"
-                />
-                {periodoDate && (
-                  <p className="text-sm text-white">
-                    Periodo seleccionado: {format(periodoDate, "yyyy-MM")}
-                  </p>
+    <>
+      <div className="flex justify-center items-center">
+        <Card className="w-full max-w-lg">
+          <CardHeader>
+            <CardTitle className="flex items-center text-black">
+              <Upload className="mr-2" /> Subir Archivo Excel
+            </CardTitle>
+            <CardDescription className="text-black">
+              Selecciona un archivo .xlsx y el periodo para iniciar la carga
+              masiva.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={(e) => e.preventDefault()}>
+              <div className="grid w-full items-center gap-4">
+                <div className="flex flex-col space-y-1.5">
+                  <Label htmlFor="periodo" className="text-black">
+                    Periodo (Mes/Año)
+                  </Label>
+                  <Input
+                    id="periodo"
+                    type="month"
+                    value={periodo}
+                    onChange={handlePeriodoChange}
+                    disabled={isLoading}
+                    className="text-black"
+                    placeholder="YYYY-MM"
+                  />
+                  {periodo && (
+                    <p className="text-sm text-black">
+                      Periodo seleccionado: {periodo}
+                    </p>
+                  )}
+                </div>
+                <div className="flex flex-col space-y-1.5">
+                  <Label htmlFor="file" className="text-black">
+                    Archivo Excel
+                  </Label>
+                  <Input
+                    id="file"
+                    type="file"
+                    accept=".xlsx"
+                    onChange={handleFileChange}
+                    disabled={isLoading}
+                  />
+                  {selectedFile && (
+                    <p className="text-sm text-black">
+                      Archivo seleccionado: {selectedFile.name}
+                    </p>
+                  )}
+                </div>
+                {isLoading && (
+                  <Progress value={uploadProgress} className="w-full" />
                 )}
               </div>
-              <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="file">Archivo Excel</Label>
-                <Input
-                  id="file"
-                  type="file"
-                  accept=".xlsx"
-                  onChange={handleFileChange}
-                  disabled={isLoading}
-                />
-              </div>
-              {isLoading && (
-                <Progress value={uploadProgress} className="w-full" />
-              )}
-            </div>
-          </form>
-        </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          {error && (
-            <Alert variant="destructive" className="w-full">
-              <Terminal className="h-4 w-4" />
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-          {message && (
-            <Alert variant="default" className="w-full bg-green-100">
-              <CheckCircle className="h-4 w-4 text-green-600" />
-              <AlertTitle className="text-green-800">Éxito</AlertTitle>
-              <AlertDescription className="text-green-700">
-                {message}
-              </AlertDescription>
-            </Alert>
-          )}
-          <Button
-            onClick={handleUpload}
-            disabled={!selectedFile || !periodoDate || isLoading}
-            className="w-full"
-          >
-            {isLoading ? "Subiendo..." : "Subir Archivo"}
-          </Button>
-        </CardFooter>
-      </Card>
-    </div>
+            </form>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-4">
+            <Button
+              onClick={handleConfirmUpload}
+              disabled={!selectedFile || !periodo || isLoading}
+              className="w-full !bg-black"
+            >
+              {isLoading ? "Subiendo..." : "Subir Archivo"}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      <AlertDialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Confirmar subida de archivo?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Estás a punto de subir el archivo <strong>{selectedFile?.name}</strong> para el periodo <strong>{periodo}</strong>.
+              <br /><br />
+              Esta acción iniciará el procesamiento de la carga masiva.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleUpload} className="text-black">
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 };
 

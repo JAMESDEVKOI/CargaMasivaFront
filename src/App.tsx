@@ -8,6 +8,7 @@ import DetailPage from './pages/DetailPage';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { useAuth } from './hooks/useAuth';
+import { Toaster } from './components/ui/sonner';
 
 function RootRedirect() {
   const { isAuthenticated, loading } = useAuth();
@@ -73,6 +74,7 @@ function App() {
     <Router>
       <AuthProvider>
         <AppContent />
+        <Toaster />
       </AuthProvider>
     </Router>
   );

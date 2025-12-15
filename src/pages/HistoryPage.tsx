@@ -122,7 +122,7 @@ const HistoryPage: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between">
+        <CardTitle className="flex items-center justify-between text-black">
           <div className="flex items-center">
             <List className="mr-2" /> Historial de Cargas Masivas
           </div>
@@ -132,7 +132,7 @@ const HistoryPage: React.FC = () => {
             </Badge>
           )}
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-black">
           Aquí puedes ver el historial de todos los archivos procesados.
         </CardDescription>
       </CardHeader>

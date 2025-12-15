@@ -42,9 +42,9 @@ const Navbar: React.FC = () => {
                     location.pathname === "/history" ? "secondary" : "ghost"
                   }
                   size="sm"
-                  className="gap-2 text-white"
+                  className="gap-2"
                 >
-                  <History className="h-4 w-4" />
+                  <History className="h-4 w-4 text-black" />
                   Historial
                 </Button>
               </Link>
@@ -73,8 +73,8 @@ const Navbar: React.FC = () => {
               size="sm"
               className="gap-2"
             >
-              <LogOut className="h-4 w-4" color="white" />
-              <span className="hidden sm:inline text-white">Cerrar Sesión</span>
+              <LogOut className="h-4 w-4"/>
+              <span className="hidden sm:inline">Cerrar Sesión</span>
             </Button>
           </div>
         </div>

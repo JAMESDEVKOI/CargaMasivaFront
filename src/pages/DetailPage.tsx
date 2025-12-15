@@ -100,14 +100,14 @@ const DetailPage: React.FC = () => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center">
+        <CardTitle className="flex items-center text-black">
           <FileText className="mr-2" />
           Detalles de Carga (ID: {loadDetail.id})
         </CardTitle>
-        <CardDescription>{loadDetail.nombreArchivo}</CardDescription>
+        <CardDescription className="text-black">{loadDetail.nombreArchivo}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-2 gap-4 text-black">
           <div>
             <strong>Usuario:</strong> {loadDetail.usuario}
           </div>
@@ -149,7 +149,7 @@ const DetailPage: React.FC = () => {
         {(loadDetail.totalRegistros ?? 0) > 0 ||
         (loadDetail.registrosProcesados ?? 0) > 0 ? (
           <div>
-            <h3 className="text-lg font-semibold mb-2">
+            <h3 className="text-lg font-semibold mb-2 text-black">
               Resumen del Procesamiento
             </h3>
             <Table>

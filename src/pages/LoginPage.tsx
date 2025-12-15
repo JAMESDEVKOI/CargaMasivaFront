@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation, Link } from "react-router-dom";
+import { toast } from "sonner";
 import { useAuth } from "../hooks/useAuth";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -12,15 +13,12 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "../components/ui/alert";
 import { Separator } from "../components/ui/separator";
-import { Terminal, Eye, EyeOff, LogIn, CheckCircle } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login, isAuthenticated } = useAuth();
@@ -37,7 +35,7 @@ const LoginPage: React.FC = () => {
   useEffect(() => {
     const state = location.state as { message?: string };
     if (state?.message) {
-      setSuccessMessage(state.message);
+      toast.success(state.message);
       // Limpiar el mensaje después de mostrarlo
       window.history.replaceState({}, document.title);
     }
@@ -45,8 +43,6 @@ const LoginPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-    setSuccessMessage("");
     setLoading(true);
 
     try {
@@ -54,10 +50,10 @@ const LoginPage: React.FC = () => {
       if (result.success) {
         navigate("/upload");
       } else {
-        setError(result.error || "Credenciales inválidas. Por favor, inténtalo de nuevo.");
+        toast.error(result.error || "Credenciales inválidas. Por favor, inténtalo de nuevo.");
       }
     } catch (err) {
-      setError("Error al conectar con el servidor. Por favor, inténtalo de nuevo.");
+      toast.error("Error al conectar con el servidor. Por favor, inténtalo de nuevo.");
     } finally {
       setLoading(false);
     }
@@ -83,26 +79,6 @@ const LoginPage: React.FC = () => {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            {successMessage && (
-              <Alert className="bg-green-50 border-green-500/50 dark:bg-green-950/50 dark:border-green-500/50">
-                <CheckCircle className="h-4 w-4 text-green-600 dark:text-green-400" />
-                <AlertTitle className="text-green-800 dark:text-green-200 font-semibold">
-                  ¡Registro exitoso!
-                </AlertTitle>
-                <AlertDescription className="text-green-700 dark:text-green-300">
-                  {successMessage}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {error && (
-              <Alert variant="destructive" className="border-red-500/50">
-                <Terminal className="h-4 w-4" />
-                <AlertTitle className="font-semibold">Error de Autenticación</AlertTitle>
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
-
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-4">
                 <div className="space-y-2">
